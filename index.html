@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lista de Compras 3D | Alimentação</title>
+
+  <!-- Incluindo a biblioteca html2pdf.js para gerar PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      padding: 30px 20px;
+      
+      /* Fundo com efeito 3D e gradiente dinâmico */
+      background: linear-gradient(135deg, #1e2b3c 0%, #0f1a24 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Efeito de partículas/flutuantes em 3D (camadas) */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: radial-gradient(circle at 20% 40%, rgba(255,255,255,0.05) 2%, transparent 2.5%),
+                        radial-gradient(circle at 70% 85%, rgba(255,255,255,0.06) 1.8%, transparent 2.3%),
+                        repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px);
+      background-size: 40px 40px, 35px 35px, 12px 12px;
+      pointer-events: none;
+      z-index: 0;
+      transform: translateZ(-10px) scale(1.1);
+      opacity: 0.7;
+    }
+
+    /* efeito de profundidade com sombra grande no container principal */
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(2px);
+      padding: 28px 32px;
+      border-radius: 48px 24px 48px 24px;
+      box-shadow: 0 35px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.3) inset, 0 10px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.25s ease, box-shadow 0.3s ease;
+      position: relative;
+      z-index: 2;
+      transform: translateY(0px) perspective(1000px) rotateX(0deg);
+    }
+
+    /* efeito hover 3D no container */
+    .container:hover {
+      transform: translateY(-5px) perspective(1000px) rotateX(1.5deg);
+      box-shadow: 0 45px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #1e2f3a;
+      font-size: 2.3rem;
+      font-weight: 800;
+      text-shadow: 4px 4px 12px rgba(0, 0, 0, 0.15), 2px 2px 0 #cbd5e0;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    h1::before {
+      content: "🍏";
+      font-size: 2.3rem;
+      filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+    }
+
+    h1::after {
+      content: "🥦";
+      font-size: 2.3rem;
+      filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+    }
+
+    /* Formulário com estilo 3D e cards */
+    .formulario {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 14px;
+      margin-bottom: 30px;
+      background: #f8fafc;
+      padding: 18px 20px;
+      border-radius: 28px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255,255,255,0.8);
+      transition: all 0.2s;
+    }
+
+    input {
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 40px;
+      font-size: 16px;
+      background: white;
+      transition: 0.2s;
+      font-weight: 500;
+      box-shadow: inset 0 1px 3px #0001, 0 1px 0 white;
+    }
+
+    input:focus {
+      border-color: #27ae60;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.3), inset 0 1px 3px #0001;
+      transform: scale(1.01);
+    }
+
+    button {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 40px;
+      background: #27ae60;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 7px 0 #1b7943;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1b7943;
+    }
+
+    button:hover {
+      background: #2ecc71;
+      box-shadow: 0 5px 0 #1b7943;
+      transform: translateY(0px);
+    }
+
+    /* Botão PDF estilizado com destaque 3D */
+    .btn-pdf {
+      background: #e67e22;
+      box-shadow: 0 7px 0 #b45f1b;
+      margin-left: 10px;
+    }
+
+    .btn-pdf:hover {
+      background: #f39c12;
+      box-shadow: 0 5px 0 #b45f1b;
+    }
+
+    /* Barra de ações extra */
+    .acoes-superior {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    /* Efeito 3D na tabela */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.25), inset 0 1px 0 #fff6;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: center;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    th {
+      background: linear-gradient(145deg, #1f8a4c, #27ae60);
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      text-shadow: 1px 1px 0 #0f4d2d;
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+
+    th:first-child { border-top-left-radius: 20px; }
+    th:last-child { border-top-right-radius: 20px; }
+
+    tr {
+      transition: 0.15s;
+    }
+
+    tr:hover td {
+      background-color: #f1f9f0;
+      transform: scale(1.002);
+    }
+
+    td {
+      font-weight: 500;
+      color: #1e2a36;
+    }
+
+    .btn-remover {
+      background: #e74c3c;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: bold;
+      box-shadow: 0 5px 0 #a82313;
+      transform: translateY(-1px);
+      font-size: 13px;
+    }
+
+    .btn-remover:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #a82313;
+    }
+
+    .total-geral {
+      margin-top: 28px;
+      text-align: right;
+      font-size: 28px;
+      font-weight: 800;
+      color: #1e2f3a;
+      background: linear-gradient(135deg, #f9f3e6, #fef9ef);
+      padding: 18px 24px;
+      border-radius: 48px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1), inset 0 1px 3px white;
+      backdrop-filter: blur(4px);
+    }
+
+    .total-geral span {
+      background: #27ae60;
+      padding: 6px 16px;
+      border-radius: 60px;
+      color: white;
+      font-size: 28px;
+      margin-left: 15px;
+      box-shadow: inset 0 -2px 0 #1b5e3a, 0 5px 12px rgba(0,0,0,0.1);
+      display: inline-block;
+    }
+
+    @media (max-width: 750px) {
+      .formulario {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 18px;
+      }
+      th, td {
+        font-size: 12px;
+        padding: 10px 6px;
+      }
+      .total-geral {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="relatorioPDF">
+  <h1>🛒 Lista de Compras Alimentação</h1>
+
+  <div class="acoes-superior">
+    <button onclick="gerarPDF()" class="btn-pdf">📄 Gerar Relatório PDF</button>
+  </div>
+
+  <div class="formulario">
+    <input type="text" id="produto" placeholder="🍎 Nome do produto" autocomplete="off">
+    <input type="number" id="quantidade" placeholder="🔢 Quantidade" min="1" value="1">
+    <input type="number" id="preco" placeholder="💰 Preço Unitário (R$)" step="0.01" min="0">
+    <button onclick="adicionarItem()">➕ Adicionar Item</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Produto</th>
+        <th>Quantidade</th>
+        <th>Preço Unitário</th>
+        <th>Total Item</th>
+        <th>Ação</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaCompras">
+      <!-- Itens dinâmicos aqui -->
+    </tbody>
+  </table>
+
+  <div class="total-geral">
+    💰 Total Geral: R$ <span id="totalGeral">0.00</span>
+  </div>
+</div>
+
+<script>
+  // Array para manter os dados estruturados e facilitar futuras melhorias
+  let itens = [];
+  let totalGeral = 0;
+
+  // Elementos DOM
+  const tabelaBody = document.getElementById("tabelaCompras");
+  const totalSpan = document.getElementById("totalGeral");
+  const inputProduto = document.getElementById("produto");
+  const inputQuantidade = document.getElementById("quantidade");
+  const inputPreco = document.getElementById("preco");
+
+  // Atualizar interface a partir do array itens (reconstrução total)
+  function renderizarTabela() {
+    tabelaBody.innerHTML = "";
+    totalGeral = 0;
+    itens.forEach((item, idx) => {
+      const totalItem = item.quantidade * item.preco;
+      totalGeral += totalItem;
+
+      const linha = tabelaBody.insertRow();
+      linha.insertCell(0).innerHTML = item.produto;
+      linha.insertCell(1).innerHTML = item.quantidade;
+      linha.insertCell(2).innerHTML = `R$ ${item.preco.toFixed(2)}`;
+      linha.insertCell(3).innerHTML = `R$ ${totalItem.toFixed(2)}`;
+      
+      const celBotao = linha.insertCell(4);
+      const botaoRemover = document.createElement("button");
+      botaoRemover.innerHTML = "🗑️ Excluir";
+      botaoRemover.className = "btn-remover";
+      botaoRemover.style.background = "#e74c3c";
+      botaoRemover.style.padding = "6px 16px";
+      botaoRemover.style.borderRadius = "40px";
+      botaoRemover.style.fontWeight = "bold";
+      botaoRemover.style.cursor = "pointer";
+      botaoRemover.style.border = "none";
+      botaoRemover.style.color = "white";
+      botaoRemover.style.boxShadow = "0 5px 0 #a82313";
+      
+      botaoRemover.onclick = () => {
+        removerItemPorId(item.id);
+      };
+      celBotao.appendChild(botaoRemover);
+    });
+    atualizarTotalInterface();
+  }
+
+  function removerItemPorId(id) {
+    const index = itens.findIndex(i => i.id === id);
+    if (index !== -1) {
+      itens.splice(index, 1);
+      renderizarTabela();
+    }
+  }
+
+  function atualizarTotalInterface() {
+    totalSpan.innerText = totalGeral.toFixed(2);
+  }
+
+  // Adicionar novo item
+  function adicionarItem() {
+    let produto = inputProduto.value.trim();
+    let quantidade = parseFloat(inputQuantidade.value);
+    let preco = parseFloat(inputPreco.value);
+
+    if (produto === "") {
+      alert("❌ Por favor, informe o nome do produto!");
+      return;
+    }
+
+    if (isNaN(quantidade) || quantidade <= 0) {
+      alert("⚠️ Quantidade inválida! Digite um número maior que zero.");
+      return;
+    }
+
+    if (isNaN(preco) || preco <= 0) {
+      alert("⚠️ Preço inválido! Digite um valor positivo.");
+      return;
+    }
+
+    // Formatar preço para 2 decimais consistente
+    preco = parseFloat(preco.toFixed(2));
+    quantidade = parseFloat(quantidade);
+
+    const novoItem = {
+      id: Date.now() + Math.random() * 1000,
+      produto: produto,
+      quantidade: quantidade,
+      preco: preco
+    };
+
+    itens.push(novoItem);
+    renderizarTabela();
+
+    // Limpar campos com foco no produto
+    inputProduto.value = "";
+    inputQuantidade.value = "1";
+    inputPreco.value = "";
+    inputProduto.focus();
+  }
+
+  // Função para gerar o relatório PDF com formatação melhorada e aparência profissional.
+  // Agora incluindo data/hora, total geral e efeito de layout personalizado.
+  function gerarPDF() {
+    if (itens.length === 0) {
+      alert("⚠️ A lista está vazia. Adicione itens antes de gerar o relatório PDF.");
+      return;
+    }
+
+    // Clonar o elemento principal que contém a lista, mas criando um container especial para o PDF
+    // Evita conflitos com botões e elementos interativos que não precisam ir no relatório.
+    const elementoTemp = document.createElement('div');
+    // Estilo refinado específico para o PDF (cores neutras, mas mantendo visual elegante)
+    elementoTemp.style.background = "white";
+    elementoTemp.style.padding = "24px";
+    elementoTemp.style.fontFamily = "'Segoe UI', 'Roboto', Arial, sans-serif";
+    elementoTemp.style.borderRadius = "16px";
+    elementoTemp.style.maxWidth = "1000px";
+    elementoTemp.style.margin = "0 auto";
+    elementoTemp.style.boxShadow = "0 0 0 1px #ddd";
+
+    // Data atual
+    const dataAtual = new Date();
+    const dataFormatada = dataAtual.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const horaFormatada = dataAtual.toLocaleTimeString('pt-BR');
+
+    // Título cabeçalho
+    const titulo = document.createElement('h1');
+    titulo.innerText = "🛒 RELATÓRIO DE COMPRAS - ALIMENTAÇÃO";
+    titulo.style.color = "#1e2f3a";
+    titulo.style.textAlign = "center";
+    titulo.style.borderBottom = "3px solid #27ae60";
+    titulo.style.paddingBottom = "12px";
+    titulo.style.marginBottom = "20px";
+    titulo.style.fontSize = "26px";
+    elementoTemp.appendChild(titulo);
+
+    const infoData = document.createElement('p');
+    infoData.innerHTML = `<strong>📅 Gerado em:</strong> ${dataFormatada} às ${horaFormatada}`;
+    infoData.style.textAlign = "center";
+    infoData.style.marginBottom = "20px";
+    infoData.style.color = "#2c3e50";
+    infoData.style.fontSize = "14px";
+    elementoTemp.appendChild(infoData);
+
+    // Criação da tabela elegante para o PDF
+    const tabelaPDF = document.createElement('table');
+    tabelaPDF.style.width = "100%";
+    tabelaPDF.style.borderCollapse = "collapse";
+    tabelaPDF.style.marginBottom = "20px";
+    tabelaPDF.style.fontSize = "15px";
+    tabelaPDF.style.boxShadow = "0 0 5px rgba(0,0,0,0.05)";
+    
+    // Cabeçalho da tabela
+    const thead = document.createElement('thead');
+    const headerRow = document.createElement('tr');
+    const headers = ['Produto', 'Quantidade', 'Preço Unitário', 'Total Item'];
+    headers.forEach(h => {
+      const th = document.createElement('th');
+      th.innerText = h;
+      th.style.background = "#27ae60";
+      th.style.color = "white";
+      th.style.padding = "12px 8px";
+      th.style.border = "1px solid #267c48";
+      th.style.textAlign = "center";
+      headerRow.appendChild(th);
+    });
+    thead.appendChild(headerRow);
+    tabelaPDF.appendChild(thead);
+    
+    const tbodyPDF = document.createElement('tbody');
+    let somaTotalPDF = 0;
+    
+    itens.forEach(item => {
+      const subtotal = item.quantidade * item.preco;
+      somaTotalPDF += subtotal;
+      const tr = document.createElement('tr');
+      
+      const tdProd = document.createElement('td');
+      tdProd.innerText = item.produto;
+      tdProd.style.padding = "10px 8px";
+      tdProd.style.border = "1px solid #ccc";
+      tdProd.style.textAlign = "left";
+      
+      const tdQtd = document.createElement('td');
+      tdQtd.innerText = item.quantidade;
+      tdQtd.style.padding = "10px 8px";
+      tdQtd.style.border = "1px solid #ccc";
+      tdQtd.style.textAlign = "center";
+      
+      const tdPreco = document.createElement('td');
+      tdPreco.innerText = `R$ ${item.preco.toFixed(2)}`;
+      tdPreco.style.padding = "10px 8px";
+      tdPreco.style.border = "1px solid #ccc";
+      tdPreco.style.textAlign = "center";
+      
+      const tdTotal = document.createElement('td');
+      tdTotal.innerText = `R$ ${subtotal.toFixed(2)}`;
+      tdTotal.style.padding = "10px 8px";
+      tdTotal.style.border = "1px solid #ccc";
+      tdTotal.style.textAlign = "center";
+      
+      tr.appendChild(tdProd);
+      tr.appendChild(tdQtd);
+      tr.appendChild(tdPreco);
+      tr.appendChild(tdTotal);
+      tbodyPDF.appendChild(tr);
+    });
+    tabelaPDF.appendChild(tbodyPDF);
+    elementoTemp.appendChild(tabelaPDF);
+    
+    // Total geral
+    const divTotal = document.createElement('div');
+    divTotal.style.textAlign = "right";
+    divTotal.style.marginTop = "20px";
+    divTotal.style.padding = "12px 20px";
+    divTotal.style.background = "#f4f9f4";
+    divTotal.style.borderRadius = "40px";
+    divTotal.style.fontSize = "22px";
+    divTotal.style.fontWeight = "bold";
+    divTotal.style.border = "1px solid #c8e6d9";
+    divTotal.innerHTML = `<strong>Total Geral da Compra:</strong> R$ ${somaTotalPDF.toFixed(2)}`;
+    elementoTemp.appendChild(divTotal);
+    
+    // Rodapé com mensagem
+    const footerMsg = document.createElement('p');
+    footerMsg.style.marginTop = "28px";
+    footerMsg.style.textAlign = "center";
+    footerMsg.style.fontSize = "12px";
+    footerMsg.style.color = "#6c757d";
+    footerMsg.style.borderTop = "1px dashed #ccc";
+    footerMsg.style.paddingTop = "12px";
+    footerMsg.innerText = "✨ Lista de Compras Gerada com Efeito 3D • Planejamento Alimentar ✨";
+    elementoTemp.appendChild(footerMsg);
+    
+    // Opções de qualidade para o PDF
+    const opt = {
+      margin:        [0.6, 0.6, 0.6, 0.6], // superior, direita, inferior, esquerda (unidades em polegadas)
+      filename:     `Lista_Compras_${dataAtual.toISOString().slice(0,19).replace(/:/g, '-')}.pdf`,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2, letterRendering: true, useCORS: true, logging: false },
+      jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    
+    // Chamar html2pdf com o conteúdo estilizado
+    html2pdf().set(opt).from(elementoTemp).save().catch(err => {
+      console.error("Erro ao gerar PDF: ", err);
+      alert("Ocorreu um erro ao tentar gerar o PDF. Tente novamente.");
+    });
+  }
+
+  // Inicializar com alguns itens de exemplo para demonstrar o efeito (opcional - mas pra ficar bonito)
+  function carregarExemplo() {
+    if (itens.length === 0) {
+      const exemplos = [
+        { id: Date.now()+1, produto: "Arroz Integral 5kg", quantidade: 2, preco: 22.90 },
+        { id: Date.now()+2, produto: "Feijão Preto 1kg", quantidade: 3, preco: 8.49 },
+        { id: Date.now()+3, produto: "Peito de Frango", quantidade: 4, preco: 15.90 },
+        { id: Date.now()+4, produto: "Brócolis Orgânico", quantidade: 2, preco: 6.75 }
+      ];
+      itens.push(...exemplos);
+      renderizarTabela();
+    }
+  }
+  
+  // Carrega exemplo leve apenas se quiser mostrar ao usuário (comentar se não quiser)
+  // Mas é bacana ver o efeito. Não atrapalha, pode ser removido. Vou deixar para demonstração.
+  carregarExemplo();
+
+  // vincular evento de tecla enter para agilidade
+  function setupEnter() {
+    const inputs = [inputProduto, inputQuantidade, inputPreco];
+    inputs.forEach(inp => {
+      inp.addEventListener("keypress", function(e) {
+        if(e.key === "Enter") {
+          e.preventDefault();
+          adicionarItem();
+        }
+      });
+    });
+  }
+  setupEnter();
+
+  // Tornar funções globais para os botões HTML
+  window.adicionarItem = adicionarItem;
+  window.gerarPDF = gerarPDF;
+</script>
+</body>
+</html>
